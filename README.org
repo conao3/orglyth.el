@@ -1,11 +1,10 @@
-#+title: orglyth.el
 #+author: conao3
 
-[[https://github.com/conao3/orglyth.el][https://raw.githubusercontent.com/conao3/files/master/blob/headers/png/orglyth.el.png]]
-
-[[https://github.com/conao3/orglyth.el/blob/master/LICENSE][https://img.shields.io/github/license/conao3/orglyth.el.svg?style=flat-square]]
-[[https://github.com/conao3/orglyth.el/releases][https://img.shields.io/github/tag/conao3/orglyth.el.svg?style=flat-square]]
-[[https://github.com/conao3/orglyth.el/actions][https://img.shields.io/github/actions/workflow/status/conao3/orglyth.el/test.yml?branch=master&style=flat-square]]
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="orglyth.el: Support static blog site publishing from Org mode files" width="880"></p>
+#+html: <p align="center"><strong>Support static blog site publishing from Org mode files</strong></p>
+#+html: <p align="center"><a href="https://elispore.conao3.com/?q=repo:conao3/orglyth.el"><img src="https://img.shields.io/static/v1?label=elispore&message=orglyth.el&color=c96442" alt="Elispore"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/orglyth.el" alt="License"></a> <a href="https://github.com/conao3/orglyth.el/stargazers"><img src="https://img.shields.io/github/stars/conao3/orglyth.el?style=flat" alt="GitHub stars"></a></p>
+#+html: <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+#+html: <h1>orglyth.el</h1>
 
 * Overview
 
