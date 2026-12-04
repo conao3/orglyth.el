@@ -191,4 +191,8 @@
                  (and (member '("" "jlisting") org-latex-packages-alist) t)))))
      '(listings t))))
 
+;; Local Variables:
+;; no-byte-compile: t
+;; End:
+
 ;;; orglyth-tests.el ends here
