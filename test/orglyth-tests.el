@@ -83,13 +83,18 @@
          (orglyth-tests--write root "articles/index.org" "Original text")
          (orglyth-tests--write root "articles/site.css" "/* stylesheet */")
          (orglyth-html-publish root "public")
+         (let ((file (expand-file-name "public/index.html" root)))
+           (unless (/= 0 (logand (file-modes file) #o044))
+             (error "New HTML should be readable by the web server"))
+           (set-file-modes file #o640))
          (orglyth-tests--write root "articles/index.org" "Revised text")
          (orglyth-html-publish root "public")
          (list (and (string-match-p "Revised text"
                                     (orglyth-tests--read root "public/index.html"))
                     t)
+               (file-modes (expand-file-name "public/index.html" root))
                (file-exists-p (expand-file-name "public/site.css" root)))))
-     '(t nil))))
+     '(t #o640 nil))))
 
 (cort-deftest orglyth-tests-invalid-directories
   '((:equal
@@ -137,6 +142,79 @@
                       t)
                  (directory-files root nil "\\`orglyth-publish-")))))
      '(t nil t nil))))
+
+(cort-deftest orglyth-tests-export-file-name-links
+  '((:equal
+     (orglyth-tests--with-site
+       (orglyth-tests--write
+        root "src/index.org"
+        "[[file:posts/first.org][First]]\n\n[[file:posts/first.org::*Section][Section]]\n")
+       (orglyth-tests--write
+        root "src/posts/first.org"
+        "#+export_file_name: custom name#1\n\n* Section\n:PROPERTIES:\n:CUSTOM_ID: detail\n:END:\n")
+       (orglyth-html-publish root "public")
+       (let ((index (orglyth-tests--read root "public/index.html"))
+             (article (orglyth-tests--read root "public/posts/custom name#1.html")))
+         (list
+          (and (string-match-p "href=\"posts/custom%20name%231.html\">First" index) t)
+          (and (string-match-p "href=\"posts/custom%20name%231.html#detail\">Section" index) t)
+          (and (string-match-p "id=\"detail\"" article) t)
+          (file-exists-p (expand-file-name "public/posts/first.html" root)))))
+     '(t t t nil))))
+
+(cort-deftest orglyth-tests-reject-output-symlinks
+  '((:equal
+     (orglyth-tests--with-site
+       (orglyth-tests--write root "src/index.org" "#+title: First page\n")
+       (orglyth-tests--write root "src/posts/second.org" "#+title: Second page\n")
+       (orglyth-tests--write root "public/unchanged.html" "<p>Published</p>\n")
+       (make-symbolic-link (expand-file-name "src/posts/second.org" root)
+                           (expand-file-name "public/index.html" root))
+       (let ((leaf (condition-case err
+                       (orglyth-html-publish root "public")
+                     (user-error (error-message-string err)))))
+         (delete-file (expand-file-name "public/index.html" root))
+         (make-symbolic-link (expand-file-name "src/posts" root)
+                             (expand-file-name "public/posts" root))
+         (let ((directory (condition-case err
+                              (orglyth-html-publish root "public")
+                            (user-error (error-message-string err)))))
+           (list
+            (and (string-match-p "symbolic link: .*/public/index.html" leaf) t)
+            (and (string-match-p "symbolic link: .*/public/posts" directory) t)
+            (orglyth-tests--read root "src/posts/second.org")
+            (orglyth-tests--read root "public/unchanged.html")
+            (file-exists-p (expand-file-name "src/posts/second.html" root))
+            (file-exists-p (expand-file-name "public/index.html" root))))))
+     '(t t "#+title: Second page\n" "<p>Published</p>\n" nil nil))))
+
+(cort-deftest orglyth-tests-reject-output-collisions
+  '((:equal
+     (orglyth-tests--with-site
+       (let ((orglyth-html-asset-extensions '("html" "css")))
+         (orglyth-tests--write root "src/index.org" "#+title: Generated article\n")
+         (orglyth-tests--write root "src/index.html" "<p>Conflicting asset</p>\n")
+         (orglyth-tests--write root "src/site.css" "body { color: black; }")
+         (orglyth-tests--write root "public/index.html" "<p>Existing site</p>\n")
+         (let ((asset (condition-case err
+                          (orglyth-html-publish root "public")
+                        (user-error (error-message-string err)))))
+           (delete-file (expand-file-name "src/index.html" root))
+           (orglyth-tests--write root "src/other.org" "#+export_file_name: index\n")
+           (let ((page (condition-case err
+                           (orglyth-html-publish root "public")
+                         (user-error (error-message-string err))))
+                 (existing (orglyth-tests--read root "public/index.html"))
+                 (copy (file-exists-p (expand-file-name "public/site.css" root))))
+             (delete-file (expand-file-name "src/other.org" root))
+             (orglyth-tests--write root "src/extra.html" "<p>Unique asset</p>\n")
+             (orglyth-html-publish root "public")
+             (list
+              (and (string-match-p "collision at index.html" asset) t)
+              (and (string-match-p "collision at index.html" page) t)
+              existing copy
+              (orglyth-tests--read root "public/extra.html"))))))
+     '(t t "<p>Existing site</p>\n" nil "<p>Unique asset</p>\n"))))
 
 (cort-deftest orglyth-tests-latex-export
   '((:equal

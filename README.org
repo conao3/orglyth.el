@@ -49,9 +49,11 @@ From Lisp, use:
 
 Customize =orglyth-html-source-dir-name= to choose a different source
 directory and =orglyth-html-asset-extensions= to choose which assets to
-copy.  The source and output directories must be separate.  Each run
-regenerates the current pages.  Delete stale output files when their
-sources are removed.
+copy.  Links to published Org files follow their =#+EXPORT_FILE_NAME=
+settings.  The source and output directories must be separate.  An
+output path shared by two inputs or containing a symbolic link inside
+the output directory stops the build before published files are replaced.
+Delete stale output files when their sources are removed.
 
 Run =make check= with [[https://github.com/conao3/keg.el][Keg]] to build,
 lint, and test the package.
