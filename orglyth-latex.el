@@ -1,9 +1,10 @@
-;;; orglyth-latex.el ---                             -*- lexical-binding: t; -*-
+;;; orglyth-latex.el --- Configure Japanese LaTeX -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2018  Naoya Yamashita
 
-;; Author: Naoya Yamashita <conao@186-222.cup.hiroshima-u.ac.jp>
-;; Keywords:
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Keywords: tex
+;; URL: https://github.com/conao3/orglyth.el
 
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -20,28 +21,8 @@
 
 ;;; Commentary:
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;
-;;      Recommended settings below.
-;;
-;;
-;; (use-package el-get :ensure t
-;;   :if (or (executable-find "git")
-;;           (message "'git' couldn't found.  el-get can't download any packages")
-;;           (defmacro el-get (&rest arg) nil))
-;;   :config
-;;   (setq el-get-git-shallow-clone  t
-;;         el-get-emacswiki-base-url "http://www.emacswiki.org/emacs/download/"))
-;; 
-;; (use-package orglyth
-;;   :init (el-get-bundle conao/orglyth)
-;;   :config
-;;   (use-package orglyth-latex
-;;     :config
-;;     (setq orglyth-latex-enable-opiton t)
-;;     (use-package ox-latex-subfigure
-;;       :init (el-get-bundle linktohack/ox-latex-subfigure))))
-
+;; Set `orglyth-latex-enable-option' and call `orglyth-latex-init'
+;; to configure Org's LaTeX exporter for upLaTeX and dvipdfmx.
 
 ;;; Code:
 
@@ -49,7 +30,7 @@
 (require 'ox-latex)
 
 (defgroup orglyth-latex nil
-  "A orglyth-latex publish your latex file."
+  "Configure Org exports for Japanese LaTeX documents."
   :group 'orglyth)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -59,14 +40,14 @@
 
 (defcustom orglyth-latex-enable-option nil
   "When non-nil, enable recommended options in ox-latex."
-  :group 'orglyth-html
+  :group 'orglyth-latex
   :type 'boolean)
 
 (defun orglyth-latex-init ()
-  "Set various variables.  When `orglyth-latex-enable-option' is t."
+  "Apply the upLaTeX settings if `orglyth-latex-enable-option' is non-nil."
   (if (not orglyth-latex-enable-option)
-      (message "Nothing to be done. `org-lyth-latex-enable-option' is nil")
-    
+      (message "Nothing to be done. `orglyth-latex-enable-option' is nil")
+
     (setq org-latex-default-class "org-jsarticle")
 
     (setq org-latex-hyperref-template
@@ -88,12 +69,10 @@
                                   "bibtex %b"
                                   "uplatex %f"
                                   "uplatex %f"
-                                  "dvipdfmx %b.dvi"
-                                  ;; "find . -type f -name '*.xbb' -print0 | xargs -0 rm"
-                                  ))
-    
+                                  "dvipdfmx %b.dvi"))
+
     (orglyth-add-list-to-list 'org-latex-logfiles-extensions '("dvi" "bbl"))
-    
+
     (orglyth-add-list-to-list 'org-latex-classes
                               '(("org-jsarticle"
                                  "\\documentclass[uplatex, dvipdfmx]{jsarticle}"
@@ -102,7 +81,7 @@
                                  ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
                                  ("\\paragraph{%s}" . "\\paragraph*{%s}")
                                  ("\\subparagraph{%s}" . "\\subparagraph*{%s}"))
-                                
+
                                 ("org-beamer"
                                  "\\documentclass[dvipdfmx,12pt]{beamer}"
                                  ("\\section{%s}" . "\\section*{%s}")
@@ -114,25 +93,8 @@
     (orglyth-add-list-to-list
      'org-latex-packages-alist
      '(
-       ;;;;;;;;;;;;;;;;;;;;
-       ;; org depends default packeages
-       
-       ("utf8" "inputenc")       ;; enable unicode input
-       ("T1" "fontenc")          ;; enable unicode output
-       ("" "graphicx")           ;; insert figures
-       ("" "grffile")            ;; enable strange filenames
-       ("" "longtable")          ;; long table with page break
-       ("" "wrapfig")            ;; text wrap figure
-       ("" "rotating")           ;; text rotate
-       ("normalem" "ulem")       ;; text decoration
+       ("" "grffile")           ;; enable strange filenames
        ("" "textcomp")           ;; symbol font
-       ("" "capt-of")            ;; add caption at not float env
-       ("" "hyperref")           ;; hyperlink
-       ("" "amsmath, amssymb")   ;; math packages
-
-       ;;;;;;;;;;;;;;;;;;;;
-       ;; my optionnal packages
-       
        ("" "pxjahyper")          ;; pdf bookmark label
        ("" "listings")           ;; code include
        ("" "fancyhdr")           ;; header, footer editing
@@ -153,26 +115,27 @@
 top=2truecm, bottom=2truecm, left=1.5truecm, right=1.5truecm, includefoot}"
        "\\pagestyle{fancy}"
        "\\rhead{\\thepage{}}"
-       "\\mathtoolsset{showonlyrefs=true}"
-       ))
-    
+       "\\mathtoolsset{showonlyrefs=true}"))
+
     (when (executable-find "kpsewhich")
       ;; unicode code include
       (unless (string= (shell-command-to-string "kpsewhich jlisting.sty") "")
         (orglyth-add-list-to-list 'org-latex-packages-alist
                                   '(("" "jlisting")) t)
-        (setq org-latex-listings         'listings
-              org-latex-listings-options nil))
-      
+        (if (boundp 'org-latex-src-block-backend)
+            (set 'org-latex-src-block-backend 'listings)
+          (with-no-warnings
+            (setq org-latex-listings 'listings)))
+        (setq org-latex-listings-options nil))
+
       (unless (string= (shell-command-to-string "kpsewhich listingsextra.sty") "")
         (orglyth-add-list-to-list 'org-latex-packages-alist
                                   '(("" "listingsextra")) t))
-      
+
       (unless (string= (shell-command-to-string "kpsewhich listingssetup.sty") "")
         (orglyth-add-list-to-list 'org-latex-packages-alist
                                   '(("" "listingssetup")) t)))
-    (orglyth-add-list-to-list 'org-latex-listings-langs '((shell "bash")
-                                                          ))
+    (orglyth-add-list-to-list 'org-latex-listings-langs '((shell "bash")))
     (message "orglyth-latex-init")))
 
 

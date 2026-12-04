@@ -2,3 +2,5 @@
 # http://dotfiles.conao3.com/gitignore
 
 *.elc
+/.keg/
+*-autoloads.el

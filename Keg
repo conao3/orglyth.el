@@ -1,0 +1,7 @@
+(source gnu melpa)
+
+(package
+ (orglyth
+  (recipe . (orglyth :fetcher github :repo "conao3/orglyth.el"))))
+
+(dev-dependency cort)

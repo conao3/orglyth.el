@@ -18,17 +18,43 @@ orglyth.el is a static blog generator powered by Org mode. It transforms your Or
 
 * Installation
 
-Clone the repository and build:
+Orglyth requires Emacs 27.1 or later and Org 9.3 or later.  With
+Emacs 30 or later, evaluate:
 
-#+begin_src sh
-git clone https://github.com/conao3/orglyth.el.git
-cd orglyth.el
-make
+#+begin_src emacs-lisp
+(package-vc-install "https://github.com/conao3/orglyth.el")
 #+end_src
+
+For a checkout, add its directory to =load-path= and load
+=(require 'orglyth-html)=.
 
 * Usage
 
-Documentation coming soon.
+Put the site's Org documents and assets in =src/= under a site root.
+For example, =src/index.org= can link to an article with
+=[[file:posts/first.org][First article]]=.
+
+Run =M-x orglyth-html-publish=, select the site root, then choose an
+output directory such as =public/=.  The command produces =index.html=
+and =posts/first.html=, rewrites the link to =posts/first.html=, and
+copies supported assets into the same relative paths.  Open
+=public/index.html= to preview the site.
+
+From Lisp, use:
+
+#+begin_src emacs-lisp
+(require 'orglyth-html)
+(orglyth-html-publish "~/my-site/" "public/")
+#+end_src
+
+Customize =orglyth-html-source-dir-name= to choose a different source
+directory and =orglyth-html-asset-extensions= to choose which assets to
+copy.  The source and output directories must be separate.  Each run
+regenerates the current pages.  Delete stale output files when their
+sources are removed.
+
+Run =make check= with [[https://github.com/conao3/keg.el][Keg]] to build,
+lint, and test the package.
 
 * Contributing
 

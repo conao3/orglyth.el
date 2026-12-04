@@ -1,9 +1,12 @@
-;;; orglyth.el ---                                   -*- lexical-binding: t; -*-
+;;; orglyth.el --- Publish static sites from Org -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2018  Naoya Yamashita
 
-;; Author: Naoya Yamashita <conao@Naoya-MacBook-Air.local>
-;; Keywords:
+;; Author: Naoya Yamashita <conao3@gmail.com>
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "27.1") (org "9.3"))
+;; Keywords: hypermedia
+;; URL: https://github.com/conao3/orglyth.el
 
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -20,14 +23,15 @@
 
 ;;; Commentary:
 
-;; depends on rejeep/f
+;; Use M-x orglyth-html-publish to export a site's Org files to HTML.
+;; The command uses Org's publishing and HTML export facilities.
 
 ;;; Code:
 
 (require 'org)
 
 (defgroup orglyth nil
-  "A orglyth settings org."
+  "Publish sites and configure exports from Org."
   :group 'org)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -36,10 +40,9 @@
 ;;
 
 (defmacro orglyth-add-list-to-list (dest-lst source-lst &optional append)
-  "Add SOURCE_LST to DEST-LST in a destructive.
-Defaultly, add at the beginning of the list,
-but when APPEND is non-nil, SOURCE-LST is added at the end.
-This function is minor change from `add-to-list'."
+  "Add the items in SOURCE-LST to the list variable DEST-LST.
+Add new items at the front, or at the end when APPEND is non-nil.
+Keep the order of the added items and return the symbol DEST-LST."
   (declare (indent 1))
   `(progn
      (mapc (lambda (x)
@@ -47,10 +50,8 @@ This function is minor change from `add-to-list'."
            (if ,append ,source-lst (reverse ,source-lst)))
      ,dest-lst))
 
-;; add :export keyword to #+include: syntax
-;; see also `org-export-expand-include-keyword'
-(defun orglyth-:export-include ())
-;; (advice-add 'org-export-expand-include-keyword :before #'orglyth-:export-include)
+;; Retain the old no-op for callers that reference it.
+(defalias (intern "orglyth-:export-include") #'ignore)
 
 (provide 'orglyth)
 ;;; orglyth.el ends here
