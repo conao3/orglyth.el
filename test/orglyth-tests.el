@@ -24,6 +24,7 @@
   `(let ((root (make-temp-file "orglyth-test-" t))
          (orglyth-html-source-dir-name "src")
          (orglyth-html-asset-extensions '("css" "png"))
+         (orglyth-html-exclude-regexp nil)
          (org-html-extension "html"))
      (unwind-protect
          (progn ,@body)
@@ -161,6 +162,98 @@
           (and (string-match-p "id=\"detail\"" article) t)
           (file-exists-p (expand-file-name "public/posts/first.html" root)))))
      '(t t t nil))))
+
+(cort-deftest orglyth-tests-renamed-link-with-compound-extension
+  '((:equal
+     (orglyth-tests--with-site
+       (let ((org-html-extension "preview.html"))
+         (orglyth-tests--write
+          root "src/index.org"
+          "[[file:posts/note.preview.org::*Section][Read]]\n")
+         (orglyth-tests--write
+          root "src/posts/note.preview.org"
+          "#+export_file_name: note\n\n* Section\n:PROPERTIES:\n:CUSTOM_ID: details\n:END:\n")
+         (orglyth-html-publish root "public")
+         (list
+          (and (string-match-p "href=\"posts/note.preview.html#details\">Read"
+                               (orglyth-tests--read root "public/index.preview.html"))
+               t)
+          (and (string-match-p "id=\"details\""
+                               (orglyth-tests--read root "public/posts/note.preview.html"))
+               t))))
+     '(t t))))
+
+(cort-deftest orglyth-tests-org-files-are-not-assets
+  '((:equal
+     (orglyth-tests--with-site
+       (let ((orglyth-html-asset-extensions '("ORG" "css")))
+         (orglyth-tests--write root "src/index.org" "A published page")
+         (orglyth-tests--write root "src/style.css" "/* stylesheet */")
+         (orglyth-html-publish root "public")
+         (list (directory-files (expand-file-name "public" root) nil "^[^.]")
+               (orglyth-tests--read root "public/style.css"))))
+     '(("index.html" "style.css") "/* stylesheet */"))))
+
+(cort-deftest orglyth-tests-check-without-installing
+  '((:equal
+     (orglyth-tests--with-site
+       (let ((temporary-file-directory (file-name-as-directory root))
+             (notifications nil))
+         (let ((org-publish-after-publishing-hook
+                (list (lambda (_source output) (push output notifications)))))
+           (orglyth-tests--write root "src/z.org" "Fresh content")
+           (orglyth-tests--write root "src/assets/style.css" "/* site */")
+           (orglyth-tests--write root "src/posts/old.org" "#+export_file_name: new\n")
+           (orglyth-tests--write root "public/z.html" "Live content")
+           (let ((missing (orglyth-html-check root "missing"))
+                 (missing-written (file-exists-p (expand-file-name "missing" root)))
+                 (existing (orglyth-html-check root "public")))
+             (orglyth-tests--write root "src/z.org" "#+include: \"missing.inc\"\n")
+             (let ((failure (condition-case err
+                                (orglyth-html-check root "public")
+                              (error (error-message-string err)))))
+               (list missing missing-written existing
+                     (and failure (string-match-p "missing.inc" failure) t)
+                     (orglyth-tests--read root "public/z.html")
+                     (file-exists-p (expand-file-name "public/assets" root))
+                     notifications
+                     (directory-files root nil "^orglyth-publish-")))))))
+     '(("assets/style.css" "posts/new.html" "z.html") nil
+       ("assets/style.css" "posts/new.html" "z.html") t "Live content" nil nil nil))))
+
+(cort-deftest orglyth-tests-check-validates-destinations
+  '((:equal
+     (orglyth-tests--with-site
+       (orglyth-tests--write root "src/index.org" "Updated content")
+       (orglyth-tests--write root "public/index.html/keep" "Existing content")
+       (let ((error (condition-case err
+                        (orglyth-html-check root "public")
+                      (user-error (error-message-string err)))))
+         (list (and error (string-match-p "output path is a directory" error) t)
+               (orglyth-tests--read root "public/index.html/keep"))))
+     '(t "Existing content"))))
+
+(cort-deftest orglyth-tests-exclude-source-paths
+  '((:equal
+     (orglyth-tests--with-site
+       (let ((orglyth-html-exclude-regexp "\\(?:^drafts/\\|/notes\\.org$\\)"))
+         (orglyth-tests--write root "src/index.org" "Home")
+         (orglyth-tests--write root "src/drafts/private.org" "#+include: \"missing.inc\"\n")
+         (orglyth-tests--write root "src/drafts/figure.png" "draft asset")
+         (orglyth-tests--write root "src/posts/notes.org" "Internal notes")
+         (orglyth-tests--write root "src/posts/example.org" "Public article")
+         (orglyth-tests--write root "src/posts/figure.png" "public asset")
+         (let ((paths (orglyth-html-check root "public")))
+           (orglyth-html-publish root "public")
+           (list paths
+                 (file-exists-p (expand-file-name "public/drafts" root))
+                 (file-exists-p (expand-file-name "public/posts/notes.html" root))
+                 (orglyth-tests--read root "public/posts/figure.png")
+                 (and (string-match-p "Public article"
+                                      (orglyth-tests--read root "public/posts/example.html"))
+                      t)))))
+     '(("index.html" "posts/example.html" "posts/figure.png") nil nil
+       "public asset" t))))
 
 (cort-deftest orglyth-tests-reject-output-symlinks
   '((:equal

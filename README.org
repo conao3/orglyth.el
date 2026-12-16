@@ -50,10 +50,37 @@ From Lisp, use:
 Customize =orglyth-html-source-dir-name= to choose a different source
 directory and =orglyth-html-asset-extensions= to choose which assets to
 copy.  Links to published Org files follow their =#+EXPORT_FILE_NAME=
-settings.  The source and output directories must be separate.  An
-output path shared by two inputs or containing a symbolic link inside
-the output directory stops the build before published files are replaced.
-Delete stale output files when their sources are removed.
+settings.
+
+** Check before publishing
+
+Run =M-x orglyth-html-check= with the same site root and output directory
+to run the export and validate the output paths without installing any
+files.  The check does not create the output directory or call
+=org-publish-after-publishing-hook=.  From Lisp,
+=(orglyth-html-check "~/my-site/" "public/")= returns a sorted list of
+relative output paths, such as =("index.html" "posts/first.html")=.
+
+The source and output directories must be separate.  An output path
+shared by two inputs or containing a symbolic link inside the output
+directory stops the build before published files are replaced.
+
+** Skip drafts and other files
+
+Set =orglyth-html-exclude-regexp= to skip both documents and assets.
+The regexp matches paths relative to the source directory.  For example,
+this skips the =drafts/= tree for one build:
+
+#+begin_src emacs-lisp
+(let ((orglyth-html-exclude-regexp "^drafts/"))
+  (orglyth-html-publish "~/my-site/" "public/"))
+#+end_src
+
+The exclusion does not change how Org processes includes or links.
+Files already in the output directory are not deleted if their sources
+are removed or excluded.
+
+** Development
 
 Run =make check= with [[https://github.com/conao3/keg.el][Keg]] to build,
 lint, and test the package.
@@ -72,7 +99,7 @@ If you find this project useful, consider supporting its development:
 
 * License
 
-This project is licensed under the GNU Affero General Public License v3.0. See the [[https://github.com/conao3/orglyth.el/blob/master/LICENSE][LICENSE]] file for details.
+This project is licensed under the GNU General Public License version 3 or later. See the [[https://github.com/conao3/orglyth.el/blob/master/LICENSE][LICENSE]] file for details.
 
 Copyright (c) Naoya Yamashita
 
