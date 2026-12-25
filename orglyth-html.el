@@ -75,8 +75,11 @@ Org's own processing of includes or links.  Nil excludes nothing."
 (defun orglyth-html--link (link desc info)
   "Render LINK with DESC using HTML export INFO and the published path."
   (let* ((html (org-html-link link desc info))
-         (path (and (equal (org-element-property :type link) "file")
-                    (org-element-property :path link)))
+         (path (pcase (org-element-property :type link)
+                 ("file" (org-element-property :path link))
+                 ("id" (let ((destination (org-export-resolve-id-link link info)))
+                         ;; Headings in this document resolve to elements.
+                         (and (stringp destination) destination)))))
          (target (and path orglyth-html--page-paths
                       (plist-get info :html-link-org-files-as-html)
                       (gethash (expand-file-name

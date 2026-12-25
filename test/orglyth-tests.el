@@ -15,6 +15,7 @@
 
 (require 'cl-lib)
 (require 'cort)
+(require 'org-id)
 (require 'orglyth-html)
 (require 'orglyth-latex)
 
@@ -162,6 +163,43 @@
           (and (string-match-p "id=\"detail\"" article) t)
           (file-exists-p (expand-file-name "public/posts/first.html" root)))))
      '(t t t nil))))
+
+(cort-deftest orglyth-tests-export-file-name-id-links
+  '((:equal
+     (orglyth-tests--with-site
+       (let* ((org-id-track-globally t)
+              (org-id-locations-file (expand-file-name "ids" root))
+              (org-id-locations (make-hash-table :test 'equal))
+              (org-id-files nil)
+              (source (file-name-as-directory
+                       (file-truename (expand-file-name "src" root)))))
+         (orglyth-tests--write
+          root "src/index.org"
+          (concat "[[id:renamed][Renamed]]\n\n[[id:plain][Plain]]\n\n"
+                  "[[id:local][Local]]\n\n"
+                  "* Here\n:PROPERTIES:\n:ID: local\n:END:\n"))
+         (orglyth-tests--write
+          root "src/posts/first.org"
+          "#+export_file_name: custom name#1\n\n* Section\n:PROPERTIES:\n:ID: renamed\n:END:\n")
+         (orglyth-tests--write
+          root "src/posts/second.org"
+          "* Section\n:PROPERTIES:\n:ID: plain\n:END:\n")
+         (puthash "renamed" (concat source "posts/first.org") org-id-locations)
+         (puthash "plain" (concat source "posts/second.org") org-id-locations)
+         (puthash "local" (concat source "index.org") org-id-locations)
+         (orglyth-html-publish root "public")
+         (let ((index (orglyth-tests--read root "public/index.html")))
+           (list
+            (and (string-match-p
+                  "href=\"posts/custom%20name%231.html#\\(?:ID-\\)?renamed\">Renamed" index)
+                 t)
+            (and (string-match-p
+                  "href=\"posts/second.html#\\(?:ID-\\)?plain\">Plain" index)
+                 t)
+            (and (string-match-p "href=\"#[^\"]+\">Local" index) t)
+            (file-exists-p
+             (expand-file-name "public/posts/custom name#1.html" root))))))
+     '(t t t t))))
 
 (cort-deftest orglyth-tests-renamed-link-with-compound-extension
   '((:equal
