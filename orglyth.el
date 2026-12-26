@@ -44,11 +44,12 @@
 Add new items at the front, or at the end when APPEND is non-nil.
 Keep the order of the added items and return the symbol DEST-LST."
   (declare (indent 1))
-  `(progn
-     (mapc (lambda (x)
-             (add-to-list ,dest-lst x ,append))
-           (if ,append ,source-lst (reverse ,source-lst)))
-     ,dest-lst))
+  (let ((append-value (make-symbol "append")))
+    `(let ((,append-value ,append))
+       (mapc (lambda (x)
+               (add-to-list ,dest-lst x ,append-value))
+             (if ,append-value ,source-lst (reverse ,source-lst)))
+       ,dest-lst)))
 
 ;; Retain the old no-op for callers that reference it.
 (defalias (intern "orglyth-:export-include") #'ignore)

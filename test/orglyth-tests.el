@@ -44,6 +44,24 @@
     (insert-file-contents (expand-file-name path root))
     (buffer-string)))
 
+(defvar orglyth-tests--items nil
+  "Destination list for `orglyth-add-list-to-list' tests.")
+
+(cort-deftest orglyth-tests-add-list-evaluates-append-once
+  '((:equal
+     (let ((orglyth-tests--items '(old))
+           (calls 0))
+       (list (orglyth-add-list-to-list 'orglyth-tests--items '(a old b)
+               (= (cl-incf calls) 1))
+             orglyth-tests--items
+             calls))
+     '(orglyth-tests--items (old a b) 1))
+    (:equal
+     (let ((orglyth-tests--items '(old)))
+       (orglyth-add-list-to-list 'orglyth-tests--items '(a b))
+       orglyth-tests--items)
+     '(a b old))))
+
 (cort-deftest orglyth-tests-publish-tree
   '((:equal
      (orglyth-tests--with-site
@@ -84,7 +102,8 @@
              (orglyth-html-asset-extensions nil))
          (orglyth-tests--write root "articles/index.org" "Original text")
          (orglyth-tests--write root "articles/site.css" "/* stylesheet */")
-         (orglyth-html-publish root "public")
+         (with-file-modes #o755
+           (orglyth-html-publish root "public"))
          (let ((file (expand-file-name "public/index.html" root)))
            (unless (/= 0 (logand (file-modes file) #o044))
              (error "New HTML should be readable by the web server"))
@@ -97,6 +116,15 @@
                (file-modes (expand-file-name "public/index.html" root))
                (file-exists-p (expand-file-name "public/site.css" root)))))
      '(t #o640 nil))))
+
+(cort-deftest orglyth-tests-new-html-honors-default-modes
+  '((:equal
+     (orglyth-tests--with-site
+       (orglyth-tests--write root "src/index.org" "Private text")
+       (with-file-modes #o700
+         (orglyth-html-publish root "public"))
+       (file-modes (expand-file-name "public/index.html" root)))
+     #o600)))
 
 (cort-deftest orglyth-tests-invalid-directories
   '((:equal
