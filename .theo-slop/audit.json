@@ -1,0 +1,59 @@
+{
+  "scope": [
+    "orglyth.el",
+    "orglyth-html.el",
+    "orglyth-latex.el",
+    "test/orglyth-tests.el"
+  ],
+  "stage": 1,
+  "findings": [
+    {
+      "id": 1,
+      "category": "bug",
+      "location": "orglyth.el:46-51",
+      "evidence": "The macro evaluates APPEND once to choose order and once per item. With a fresh special destination, '(a b) and (progn (setq calls (1+ calls)) t), Emacs reports three calls. A changing value can mix prepend and append. Bind the argument once and test the call count."
+    },
+    {
+      "id": 2,
+      "category": "test portability",
+      "location": "test/orglyth-tests.el:88-90",
+      "evidence": "The new HTML assertion requires a group or other read bit. With umask 077 the staged mode inherited at orglyth-html.el:128-135 lacks both. Only custom-source-and-republish errors. Specify a fixture mask for this expectation and test restrictive defaults separately."
+    },
+    {
+      "id": 3,
+      "category": "test isolation",
+      "location": "test/orglyth-tests.el:350-362",
+      "evidence": "The export fixture binds org-latex-listings only. With jlisting.sty available and org-latex-src-block-backend bound, orglyth-latex.el:125-129 sets the latter outside the fixture. Check its value after the test with a stubbed successful lookup."
+    },
+    {
+      "id": 4,
+      "category": "duplication",
+      "location": "test/orglyth-tests.el:352-361,378-386",
+      "evidence": "Both LaTeX tests repeat the same exporter bindings except for backend handling. A shared fixture could isolate the active backend and keep the two distinct assertions."
+    },
+    {
+      "id": 5,
+      "category": "duplication",
+      "location": "orglyth-latex.el:79-91",
+      "evidence": "The two class definitions repeat five identical heading pairs. Compare both exported classes before considering a shared template with independent copies."
+    },
+    {
+      "id": 6,
+      "category": "duplication",
+      "location": "orglyth-latex.el:122-137",
+      "evidence": "Three style probes repeat the nonempty output check and package insertion. Only jlisting changes the backend. Preserve that distinction and insertion order."
+    },
+    {
+      "id": 7,
+      "category": "comment",
+      "location": "orglyth.el:37-40, orglyth-latex.el:36-39",
+      "evidence": "The functions and option frags banners only label the adjacent definitions. Their docstrings already identify their purposes."
+    }
+  ],
+  "no_findings": [
+    "unfailable tests",
+    "redundant wrappers",
+    "proven dead legacy paths",
+    "fixed sleeps"
+  ]
+}

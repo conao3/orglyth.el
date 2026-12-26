@@ -1,0 +1,79 @@
+{
+  "base": "e7f00cda1d12fe6c3d0a080763b7c0a231099ee6",
+  "emacs": "30.1",
+  "org": "9.7.11",
+  "cort": "8c32160e9462d5214a5c2b9526a1b1c6bed13985",
+  "ansi": "584be727097c9e34638d8c6161560de60202fb18",
+  "command": "emacs-nox -Q --batch -L /tmp/a26843/cort.el -L /tmp/a26843/ansi.el -L . -l test/orglyth-tests.el -f cort-test-run",
+  "scope": "Cloud VM, fresh processes including startup, source load without Keg build",
+  "tests": 15,
+  "runs": [
+    {
+      "umask": "077",
+      "wall_ms": 3330.210152,
+      "exit_code": 255,
+      "passed": 14
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3490.36765,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3144.610182,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3263.83139,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3436.85208,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3541.232938,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3660.403631,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3461.648296,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3564.639276,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3613.285399,
+      "exit_code": 0,
+      "passed": 15
+    },
+    {
+      "umask": "022",
+      "wall_ms": 3770.052187,
+      "exit_code": 0,
+      "passed": 15
+    }
+  ],
+  "median_ms_022": 3515.800294
+}

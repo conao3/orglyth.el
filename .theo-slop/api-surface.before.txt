@@ -1,0 +1,19 @@
+orglyth
+  group orglyth
+  macro (orglyth-add-list-to-list dest-lst source-lst &optional append)
+  alias (orglyth-:export-include &rest arguments) -> ignore
+
+orglyth-html
+  group orglyth-html
+  backend orglyth-html derives from html
+  command (orglyth-html-publish root output)
+  command (orglyth-html-check root output)
+  option orglyth-html-init-sexp-string string
+  option orglyth-html-source-dir-name string
+  option orglyth-html-asset-extensions (repeat string)
+  option orglyth-html-exclude-regexp nil or regexp
+
+orglyth-latex
+  group orglyth-latex
+  function (orglyth-latex-init)
+  option orglyth-latex-enable-option boolean
