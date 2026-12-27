@@ -1,108 +1,58 @@
 #+author: conao3
-
 #+html: <p align="center"><img src="docs/assets/banner.png" alt="orglyth.el: Support static blog site publishing from Org mode files" width="880"></p>
 #+html: <p align="center"><strong>Support static blog site publishing from Org mode files</strong></p>
-#+html: <p align="center"><a href="https://elispore.conao3.com/?q=repo:conao3/orglyth.el"><img src="https://img.shields.io/static/v1?label=elispore&message=orglyth.el&color=c96442" alt="Elispore"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/orglyth.el" alt="License"></a> <a href="https://github.com/conao3/orglyth.el/stargazers"><img src="https://img.shields.io/github/stars/conao3/orglyth.el?style=flat" alt="GitHub stars"></a></p>
-#+html: <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+#+html: <p align="center"><a href="https://elispore.conao3.com/?q=repo:conao3/orglyth.el"><img src="https://img.shields.io/static/v1?label=elispore&amp;message=orglyth.el&amp;color=c96442" alt="Elispore"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/orglyth.el" alt="License"></a> <a href="https://github.com/conao3/orglyth.el/stargazers"><img src="https://img.shields.io/github/stars/conao3/orglyth.el?style=flat" alt="GitHub stars"></a></p>
+#+html: <p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#configuration">Configuration</a> | <a href="#license">License</a></p>
 #+html: <h1>orglyth.el</h1>
 
-* Overview
+Building a static blog with raw =org-publish= requires repetitive project definitions for rewriting internal links, honoring export paths, and copying static assets. =orglyth.el= wraps Org mode publishing with a convention-based workflow for sites organized under =src/=.
 
-orglyth.el is a static blog generator powered by Org mode. It transforms your Org files into a complete static website, letting you write content in Org mode while generating clean, publishable HTML output.
-
-* Features
-
-- Generate static blogs directly from Org mode files
-- Clean HTML output suitable for publishing
-- Seamless integration with existing Org mode workflows
+Package =orglyth= (v0.1.0) requires Emacs 27.1+ and Org 9.3+.
 
 * Installation
 
-Orglyth requires Emacs 27.1 or later and Org 9.3 or later.  With
-Emacs 30 or later, evaluate:
+=orglyth.el= is installed directly from GitHub rather than MELPA.
+
+On Emacs 29+:
 
 #+begin_src emacs-lisp
 (package-vc-install "https://github.com/conao3/orglyth.el")
+(require 'orglyth-html)
 #+end_src
 
-For a checkout, add its directory to =load-path= and load
-=(require 'orglyth-html)=.
+Or clone the repository and add it to =load-path=:
+
+#+begin_src emacs-lisp
+(add-to-list 'load-path "/path/to/orglyth.el")
+(require 'orglyth-html)
+#+end_src
 
 * Usage
 
-Put the site's Org documents and assets in =src/= under a site root.
-For example, =src/index.org= can link to an article with
-=[[file:posts/first.org][First article]]=.
+Place your Org source files and static assets under =src/= in your blog repository.
 
-Run =M-x orglyth-html-publish=, select the site root, then choose an
-output directory such as =public/=.  The command produces =index.html=
-and =posts/first.html=, rewrites the link to =posts/first.html=, and
-copies supported assets into the same relative paths.  Open
-=public/index.html= to preview the site.
+1. Run =M-x orglyth-html-check= to verify the project structure and publishing configuration.
+2. Run =M-x orglyth-html-publish= to export Org files to HTML and copy assets.
 
-From Lisp, use:
+During publishing, =orglyth.el= rewrites internal =.org= links to =.html=, honors =#+EXPORT_FILE_NAME= directives, and copies files matching the configured asset extensions.
 
-#+begin_src emacs-lisp
-(require 'orglyth-html)
-(orglyth-html-publish "~/my-site/" "public/")
-#+end_src
+* Configuration
 
-Customize =orglyth-html-source-dir-name= to choose a different source
-directory and =orglyth-html-asset-extensions= to choose which assets to
-copy.  Links to published Org files follow their =#+EXPORT_FILE_NAME=
-settings.
-
-** Check before publishing
-
-Run =M-x orglyth-html-check= with the same site root and output directory
-to run the export and validate the output paths without installing any
-files.  The check does not create the output directory or call
-=org-publish-after-publishing-hook=.  From Lisp,
-=(orglyth-html-check "~/my-site/" "public/")= returns a sorted list of
-relative output paths, such as =("index.html" "posts/first.html")=.
-
-The source and output directories must be separate.  An output path
-shared by two inputs or containing a symbolic link inside the output
-directory stops the build before published files are replaced.
-
-** Skip drafts and other files
-
-Set =orglyth-html-exclude-regexp= to skip both documents and assets.
-The regexp matches paths relative to the source directory.  For example,
-this skips the =drafts/= tree for one build:
+Customize publishing behavior with the following =defcustom= variables:
 
 #+begin_src emacs-lisp
-(let ((orglyth-html-exclude-regexp "^drafts/"))
-  (orglyth-html-publish "~/my-site/" "public/"))
+(setq orglyth-html-source-dir-name "src"
+      orglyth-html-asset-extensions '("png" "jpg" "svg" "css" "js")
+      orglyth-html-exclude-regexp "\\`\\."
+      orglyth-latex-enable-option t)
 #+end_src
 
-The exclusion does not change how Org processes includes or links.
-Files already in the output directory are not deleted if their sources
-are removed or excluded.
-
-** Development
-
-Run =make check= with [[https://github.com/conao3/keg.el][Keg]] to build,
-lint, and test the package.
-
-* Contributing
-
-Contributions are welcome. Feel free to submit issues and pull requests on [[https://github.com/conao3/orglyth.el][GitHub]].
-
-For discussions and questions, join the [[https://join.slack.com/t/conao3-support/shared_invite/enQtNjUzMDMxODcyMjE1LTA4ZGRmOWYwZWE3NmE5NTkyZjk3M2JhYzU2ZmRkMzdiMDdlYTQ0ODMyM2ExOGY0OTkzMzZiMTNmZjJjY2I5NTM][community Slack]].
-
-* Support
-
-If you find this project useful, consider supporting its development:
-
-[[https://www.patreon.com/conao3][https://c5.patreon.com/external/logo/become_a_patron_button.png]]
+- =orglyth-html-init-sexp-string=: Elisp expression evaluated to initialize the publishing environment.
+- =orglyth-html-source-dir-name=: Directory holding Org posts and assets (default ="src"=).
+- =orglyth-html-asset-extensions=: File extensions copied as static assets.
+- =orglyth-html-exclude-regexp=: Regular expression for files excluded from publishing.
+- =orglyth-latex-enable-option=: Control LaTeX export support during HTML publishing.
 
 * License
 
-This project is licensed under the GNU General Public License version 3 or later. See the [[https://github.com/conao3/orglyth.el/blob/master/LICENSE][LICENSE]] file for details.
-
-Copyright (c) Naoya Yamashita
-
-* Author
-
-Naoya Yamashita ([[https://github.com/conao3][conao3]])
+Licensed under the GNU General Public License v3.0. See [[file:LICENSE][LICENSE]] for details.
